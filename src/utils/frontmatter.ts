@@ -14,7 +14,9 @@ export function yamlQuote(value: string): string {
 	const escaped = value
 		.replace(/\\/g, "\\\\")
 		.replace(/"/g, '\\"')
-		.replace(/\n/g, "\\n");
+		.replace(/\p{Cc}/gu, (c) =>
+			new Map([["\n", "\\n"], ["\r", "\\r"], ["\t", "\\t"]]).get(c) ??`\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}`,
+		);
 	return `"${escaped}"`;
 }
 
