@@ -50,6 +50,8 @@ export class Plugin {}
 export class TFile { path = ""; basename = ""; extension = "md"; name = ""; }
 export class TFolder { path = ""; children: unknown[] = []; }
 export function normalizePath(path: string): string { return path; }
+/** Mutable so a test can pretend to run on another system. */
+export const Platform = { isWin: false, isAndroidApp: false };
 export class PluginSettingTab {}
 
 export class ItemView {
