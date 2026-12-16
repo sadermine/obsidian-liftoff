@@ -24,9 +24,9 @@ describe("workoutToFrontmatter", () => {
 	it("serializes workout to YAML frontmatter string", () => {
 		const result = workoutToFrontmatter(sampleWorkout);
 		expect(result).toContain("type: workout");
-		expect(result).toContain("template: Push Day");
+		expect(result).toContain('template: "Push Day"');
 		expect(result).toContain('date: "2026-03-21"');
-		expect(result).toContain("name: Bench Press");
+		expect(result).toContain('name: "Bench Press"');
 		expect(result).toContain("weight: 80");
 		expect(result).toContain("reps: 10");
 		expect(result).toContain("unit: kg");
@@ -190,7 +190,7 @@ describe("duration exercise serialization", () => {
 			'end: "10:20"',
 			"duration: 20",
 			"exercises:",
-			"  - name: Plank",
+			'  - name: "Plank"',
 			"    exerciseType: duration",
 			"    sets:",
 			"      - { durationSeconds: 60, setType: warmup }",
@@ -312,7 +312,7 @@ describe("note-only exercises (no completed sets)", () => {
 
 	it("writes an explicit empty set list in frontmatter", () => {
 		const fm = workoutToFrontmatter(noteOnly);
-		expect(fm).toContain('  - name: Bench Press\n    note: "skipped, shoulder pain"\n    sets: []\n');
+		expect(fm).toContain('  - name: "Bench Press"\n    note: "skipped, shoulder pain"\n    sets: []\n');
 		expect(fm).toContain('    note: "outlier: sick"\n    exerciseType: duration\n    sets: []\n');
 	});
 
@@ -332,7 +332,7 @@ describe("not-started timer (note only)", () => {
 
 	it("keeps type and note but no timer config, and says it was not started", () => {
 		const fm = workoutToFrontmatter(notStarted);
-		expect(fm).toContain('  - name: Tabata\n    note: "ran out of time"\n    exerciseType: timer\n---');
+		expect(fm).toContain('  - name: "Tabata"\n    note: "ran out of time"\n    exerciseType: timer\n---');
 		expect(fm).not.toMatch(/workSeconds|restSeconds|intervals/);
 		const body = workoutToMarkdownBody(notStarted);
 		expect(body).toContain("## Tabata\n> ran out of time\n\n_Not started._");
@@ -341,8 +341,8 @@ describe("not-started timer (note only)", () => {
 
 	it("leaves a completed timer's output unchanged", () => {
 		expect(workoutToFrontmatter(timerWorkout)).toBe([
-			"---", "type: workout", "template: HIIT", 'date: "2026-03-21"', 'start: "07:00"', 'end: "07:30"',
-			"duration: 30", "exercises:", "  - name: Burpees", "    exerciseType: timer", "    workSeconds: 40",
+			"---", "type: workout", 'template: "HIIT"', 'date: "2026-03-21"', 'start: "07:00"', 'end: "07:30"',
+			"duration: 30", "exercises:", '  - name: "Burpees"', "    exerciseType: timer", "    workSeconds: 40",
 			"    restSeconds: 20", "    intervals: 5", "---",
 		].join("\n"));
 		expect(workoutToMarkdownBody(timerWorkout)).toContain("## Burpees\nIntervals: 5 \u00D7 0:40 work / 0:20 rest");
@@ -364,12 +364,12 @@ describe("unilateral exercises", () => {
 	it("writes the flag and repsRight only on the unilateral exercise", () => {
 		const fm = workoutToFrontmatter(lungeWorkout);
 		expect(fm).toContain([
-			"  - name: Walking Lunge",
+			'  - name: "Walking Lunge"',
 			"    unilateral: true",
 			"    sets:",
 			"      - { weight: 20, reps: 10, repsRight: 8, unit: kg }",
 			"      - { weight: 0, reps: 12, repsRight: 12, unit: kg, setType: failure }",
-			"  - name: Bench Press",
+			'  - name: "Bench Press"',
 			"    sets:",
 			"      - { weight: 80, reps: 10, unit: kg }",
 		].join("\n"));

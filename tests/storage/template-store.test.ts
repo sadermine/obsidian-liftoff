@@ -22,8 +22,8 @@ describe("TemplateStore.saveTemplate", () => {
 			],
 		});
 		const content = create.mock.calls[0]![1] as string;
-		expect(content).toContain("  - name: Plank\n    targetSets: 3\n    exerciseType: weight\n");
-		expect(content).toContain("  - name: Row\n    targetSets: 3\n---");
+		expect(content).toContain('  - name: "Plank"\n    targetSets: 3\n    exerciseType: weight\n');
+		expect(content).toContain('  - name: "Row"\n    targetSets: 3\n---');
 	});
 });
 
@@ -61,12 +61,12 @@ describe("TemplateStore unilateral flag", () => {
 		};
 		await store.saveTemplate(template);
 		expect(content()).toBe([
-			"---", "type: workout-template", "name: Legs", "exercises:",
-			"  - name: Walking Lunge", "    targetSets: 3", "    unilateral: true",
-			"  - name: Squat", "    targetSets: 4",
-			"  - name: Lunge", "    targetSets: 3", "    unilateral: false",
-			"  - name: Plank", "    targetSets: 2", "    exerciseType: duration",
-			"  - name: Pistol Squat", "    targetSets: 2", "    exerciseType: weight", "    unilateral: true",
+			"---", "type: workout-template", 'name: "Legs"', "exercises:",
+			'  - name: "Walking Lunge"', "    targetSets: 3", "    unilateral: true",
+			'  - name: "Squat"', "    targetSets: 4",
+			'  - name: "Lunge"', "    targetSets: 3", "    unilateral: false",
+			'  - name: "Plank"', "    targetSets: 2", "    exerciseType: duration",
+			'  - name: "Pistol Squat"', "    targetSets: 2", "    exerciseType: weight", "    unilateral: true",
 			"---", "",
 		].join("\n"));
 		const [loaded] = await store.getTemplates();

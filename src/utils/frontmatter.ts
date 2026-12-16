@@ -10,7 +10,7 @@ const SET_TYPE_BODY_LABEL: Record<string, string> = {
 };
 
 /** Wrap free text as a YAML double-quoted scalar, escaping it so newlines survive a round-trip. */
-function yamlQuote(value: string): string {
+export function yamlQuote(value: string): string {
 	const escaped = value
 		.replace(/\\/g, "\\\\")
 		.replace(/"/g, '\\"')
@@ -33,7 +33,7 @@ export function workoutToFrontmatter(workout: Workout, summary?: WorkoutSummary)
 
 	lines.push(`type: ${workout.type}`);
 	if (workout.template) {
-		lines.push(`template: ${workout.template}`);
+		lines.push(`template: ${yamlQuote(workout.template)}`);
 	}
 	lines.push(`date: "${workout.date}"`);
 	lines.push(`start: "${workout.start}"`);
@@ -55,7 +55,7 @@ export function workoutToFrontmatter(workout: Workout, summary?: WorkoutSummary)
 
 	lines.push("exercises:");
 	for (const exercise of workout.exercises) {
-		lines.push(`  - name: ${exercise.name}`);
+		lines.push(`  - name: ${yamlQuote(exercise.name)}`);
 		if (exercise.note && exercise.note.trim()) {
 			lines.push(`    note: ${yamlQuote(exercise.note.trim())}`);
 		}

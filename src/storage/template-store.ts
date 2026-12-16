@@ -1,6 +1,7 @@
 import { App, TFile, TFolder, normalizePath, parseYaml } from "obsidian";
 import type { WorkoutTemplate, TemplateExercise, LiftOffSettings, ExerciseType } from "../types";
 import { retypeTemplateEntries } from "../utils/exercise-retype";
+import { yamlQuote } from "../utils/frontmatter";
 
 export class TemplateStore {
 	constructor(
@@ -62,10 +63,10 @@ export class TemplateStore {
 
 		const lines: string[] = ["---"];
 		lines.push("type: workout-template");
-		lines.push(`name: ${template.name}`);
+		lines.push(`name: ${yamlQuote(template.name)}`);
 		lines.push("exercises:");
 		for (const ex of template.exercises) {
-			lines.push(`  - name: ${ex.name}`);
+			lines.push(`  - name: ${yamlQuote(ex.name)}`);
 			lines.push(`    targetSets: ${ex.targetSets}`);
 			// Explicit "weight" is kept: it overrides a non-weight library type
 			if (ex.exerciseType) {
