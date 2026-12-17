@@ -4,6 +4,7 @@ import type { ExerciseType, WorkoutTemplate } from "../types";
 import { TextInputModal, ConfirmModal } from "../components/modals";
 import { TemplateEditorModal } from "../components/template-editor";
 import { addTemplateExercisesToLibrary } from "../utils/library";
+import { templateNameProblem } from "../utils/filename";
 import { ExerciseLibraryModal } from "../components/exercise-library";
 
 export const HOME_VIEW_TYPE = "liftoff-home";
@@ -272,6 +273,11 @@ export class HomeView extends ItemView {
 	private async createNewTemplate(): Promise<void> {
 		const name = await new TextInputModal(this.app, "Template name:", "e.g. Push Day").openAndWait();
 		if (!name) return;
+		const problem = templateNameProblem(name);
+		if (problem) {
+			new Notice(problem);
+			return;
+		}
 
 		const template: WorkoutTemplate = {
 			type: "workout-template",
@@ -279,7 +285,13 @@ export class HomeView extends ItemView {
 			exercises: [],
 		};
 
-		await this.plugin.templateStore.saveTemplate(template);
+		// Catches what the character check cannot, such as CON on Windows
+		try {
+			await this.plugin.templateStore.saveTemplate(template);
+		} catch (e) {
+			new Notice(`Error creating template: ${String(e)}`);
+			return;
+		}
 		this.openTemplateEditor(template);
 	}
 
