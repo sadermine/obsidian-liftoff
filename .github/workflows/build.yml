@@ -1,0 +1,55 @@
+# This fork's copy of the reference CI workflow. The rule behind it is ~/.claude/rules/ci-standard.md
+# (upstream-fork). Upstream's ci.yml stays byte for byte as upstream has it, so a sync never conflicts
+# on it. The merge gate reads `build` from this file, and `sader_process.py ci` audits this file
+# against the reference. Change the reference first, then this copy.
+name: CI
+
+on:
+  # The default pull_request types plus ready_for_review, so marking a draft ready runs the check
+  # its draft pushes skipped.
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request supersedes the run it made obsolete. Pushes to main are never
+# canceled: two close merges would otherwise leave main with a run that never concluded,
+# neither green nor red.
+# A draft's run, whose build is skipped, takes a group of its own, so it never cancels a run that
+# builds. In one group, a push to a draft whose run GitHub creates after the ready_for_review run
+# cancels that run and leaves the head with no build.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.draft && 'draft' || 'build' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The job id is the check name. Merge tooling matches the literal string `build` in every
+  # repository. Renaming it switches the merge gate off without anyone deciding that.
+  build:
+    # A draft is never merged and its author tests locally, so its pushes spend no minutes. The
+    # check reads skipped on a draft head until the pull request is marked ready.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      # Node's version is pinned in .nvmrc, which a desk uses too.
+      - uses: actions/setup-node@v5 # non-dotnet-checks
+        with:
+          # drops global-json-file: non-dotnet-checks
+          node-version-file: .nvmrc # non-dotnet-checks
+
+      # One step per check, so a red run names the check that failed. The rules live in package.json,
+      # eslint.config.mjs, tsconfig.json and vitest.config.ts, never in flags here.
+      - run: npm ci # non-dotnet-checks
+
+      - run: npm run lint # non-dotnet-checks
+
+      - run: npm test # non-dotnet-checks
+
+      - run: npm run build # non-dotnet-checks
