@@ -30,6 +30,18 @@ npm test
 npm run build
 ```
 
+## Changing dependencies
+
+After you add or update a dependency, rewrite the lock file with npm 10:
+
+```sh
+npx -y npm@10 install --package-lock-only --no-audit --no-fund
+```
+
+Then run `npm ci` and `npm test`.
+
+npm 11 can leave out lock file entries that npm 10 needs, and `tests/lockfile.test.ts` checks that the lock file installs with both.
+
 ## What a good pull request looks like
 
 - It links the issue it solves (`Closes #123`).
