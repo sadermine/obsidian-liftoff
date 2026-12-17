@@ -1,0 +1,10 @@
+# This repository's settings for the sader skills. The keys are defined by
+# ~/.claude/rules/sader-process-standard.md.
+
+# This repository has no GitHub Projects board.
+board = false
+
+# Upstream's ci.yml stays as upstream has it, so a sync never conflicts on it, and `build` runs from
+# build.yml. There is no .NET code, so npm steps replace the .NET ones.
+[ci]
+deviations = ["upstream-fork", "non-dotnet-checks"]
